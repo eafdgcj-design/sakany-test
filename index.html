@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#072a45">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 <header>
@@ -62,10 +62,7 @@
         <span class="hero-eyebrow"><i></i>منصة السكن الطلابي في دمنهور</span>
         <h1 data-t-html="home.heroTitleHtml">سكن الطلاب المغتربين في دمنهور</h1>
         <p data-t="home.heroSub"></p>
-        <div class="hero-cta">
-          <button type="button" class="cta primary" data-go="browse">تصفح السكن المتاح</button>
-        </div>
-        <div class="hero-chips"><span>بنروح الشقة بدالك</span><span>فيديو + تقرير مفصّل</span><span>مفيش سمسار في النص</span></div>
+        <div class="hero-chips"><span>مجاني بالكامل</span><span>بدون عمولات</span><span>مفيش وسيط في النص</span><span>إعلانات مراجَعة من الإدارة</span></div>
       </div>
       <div class="hero-arch" aria-hidden="true">
         <div class="arch-frame"><div class="arch-photo"></div></div>
@@ -74,6 +71,18 @@
         <span class="fchip f3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><i data-t="home.floatNear"></i></span>
         <span class="fchip f4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><i data-t="home.floatDirect"></i></span>
       </div>
+    </div>
+    <div class="gateway">
+      <button type="button" class="gcard gcard--browse" data-go="browse">
+        <span class="g-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg></span>
+        <span class="g-txt"><b>تصفح السكن المتاح</b><span>شقق وغرف وأسرة شاغرة، كلها مراجَعة من الإدارة</span></span>
+        <i aria-hidden="true">←</i>
+      </button>
+      <button type="button" class="gcard gcard--roommates" data-go="roommates">
+        <span class="g-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="g-txt"><b>ابحث عن شريك سكن</b><span>إعلانات طلاب بيدوروا على شريك لإكمال السكن</span></span>
+        <i aria-hidden="true">←</i>
+      </button>
     </div>
     <div class="searchbar" id="searchbar">
       <div class="sb-head">
@@ -104,20 +113,30 @@
       </label>
       <label><span data-t="filter.maxPrice">أقصى سعر (جنيه/شهر)</span><input type="number" id="fPrice" min="1" placeholder="مثال: 1500" data-t-placeholder="filter.maxPricePh">
       </label>
+      <label><span>عدد الأسرة المطلوبة</span><select id="fBeds">
+          <option value="">أي عدد</option>
+          <option value="1">1 سرير أو أكثر</option>
+          <option value="2">2 سرير أو أكثر</option>
+          <option value="3">3 سرير أو أكثر</option>
+          <option value="4">4 سرير أو أكثر</option>
+        </select>
+      </label>
       <div class="sb-go"><button type="button" id="searchGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span data-t="filter.search">ابحث</span></button></div>
     </div>
       <div class="chips" id="areaChips" role="group" aria-label="مناطق سريعة"></div>
     </div>
-    <section class="sec" id="homeSteps" data-rv>
-      <div class="sec-head"><span class="eyebrow">إزاي بتشتغل</span><h2>المعاينة الخاصة في ٣ خطوات</h2><p>إحنا عنيك في الشقة، وانت مكانك.</p></div>
-      <div class="steps s3">
-        <div class="step"><div><b>احجز معاينة خاصة</b><small>من صفحة أي إعلان، تحت طلب الاهتمام</small></div></div>
-        <div class="step"><div><b>بنروح الشقة بدالك</b><small>بنصوّرها كاملة ونشوف المنطقة حواليها</small></div></div>
-        <div class="step"><div><b>يوصلك فيديو وتقرير</b><small>الخدمات القريبة، حيوية ولا مقطوعة، والأمان</small></div></div>
-      </div>
-    </section>
+
     <div class="results-head"><h2>السكن المتاح</h2><span class="rescount" id="resCount" aria-live="polite"></span></div>
     <div id="listings" class="grid"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div>
+    <section class="sec" id="homeViewing" data-rv>
+      <div class="sec-head"><span class="eyebrow">خدمة اختيارية من سَكَنِي</span><h2>المعاينة الخاصة: إحنا نروح الشقة بدالك</h2><p>مش لازم تسافر تشوف الشقة بنفسك. احجز معاينة خاصة على أي إعلان، وإحنا نعاينها ونجهزلك فيديو باسمك.</p></div>
+      <div class="steps s3">
+        <div class="step"><div><b>احجز من صفحة الإعلان</b><small>تحت «طلب اهتمام» هتلاقي «احجز معاينة خاصة»، بتفتحه وتكتب طلبك.</small></div></div>
+        <div class="step"><div><b>بنروح الشقة بدالك</b><small>بنصوّر طريق الشقة والمدخل والغرف والأسرة الشاغرة، ونسأل صاحب الشقة عن الإيجار والتأمين وشروط التعاقد.</small></div></div>
+        <div class="step"><div><b>يوصلك فيديو باسمك</b><small>فيديو مخصص ليك انت، فيه اللي تشوفه واللي تخلي بالك منه، قبل ما تحجز.</small></div></div>
+      </div>
+      <p class="viewing-note">الخدمة متاحة للشقق المعروضة على سَكَنِي بس، والتفاصيل والسعر بنأكدهم معاك على واتساب قبل الحجز.</p>
+    </section>
     <section class="trust" id="homeTrust" data-rv>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div><b>من غير عمولة</b><span>الاتفاق مباشرة بين الطالب وصاحب السكن</span></div></div>
       <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>بيانات تواصل محمية</b><span>الرقم بيظهر بعد الموافقة على طلبك بس</span></div></div>
@@ -147,6 +166,7 @@
         </label>
         <button type="submit" id="authSubmit" class="full" data-t="auth.submitLogin"></button>
       </form>
+      <button type="button" id="forgotBtn" class="link">نسيت كلمة المرور؟</button>
       <p class="msg err" id="msg"></p>
       <div class="or" id="orDiv" hidden>أو</div>
       <button type="button" id="googleBtn" class="gbtn full" hidden data-t="auth.google"></button>
@@ -159,6 +179,7 @@
     <div class="card" id="own-add">
       <h2 data-t="add.title"></h2>
       <p class="hint" data-t="add.hint"></p>
+      <p class="hint" id="quotaNote"></p>
       <form id="addForm">
         <label><span data-t="form.listingTitle">عنوان الإعلان</span><input id="title" required minlength="3" maxlength="120"></label>
         <div class="cols">
@@ -233,24 +254,27 @@
   </section>
 
   <section id="view-admin" hidden>
-    <div class="subnav"><button type="button" data-scroll="adm-pending" data-t="admin.pending"></button><button type="button" data-scroll="adm-feat" data-t="featured.title"></button><button type="button" data-scroll="adm-reqs" data-t="admin.requests"></button><button type="button" data-scroll="adm-add" data-t="admin.addForOwner"></button><button type="button" data-scroll="adm-users" data-t="admin.users"></button><button type="button" data-scroll="adm-set" data-t="admin.settings"></button></div>
     <div class="card">
       <h2 data-t="admin.title"></h2>
       <div id="stats" class="stats"></div>
     </div>
-    <div class="card" id="adm-pending">
-      <h2 data-t="admin.pending"></h2>
-      <div id="pending" class="grid"></div>
-    </div>
-    <div class="card" id="adm-feat">
-      <h2 data-t="featured.title"></h2>
-      <p class="hint" data-t="featured.hint"></p>
-      <div id="adminAll" class="grid"></div>
-    </div>
     <div class="card" id="adm-reqs">
-      <h2 data-t="admin.requests"></h2>
-      <p class="hint" data-t="admin.requestsHint"></p>
+      <h2>طلبات الاهتمام</h2>
+      <p class="hint">راجع الطلب، سجّل نتيجة التواصل مع مقدم السكن، اكتب ملاحظة تروح للطالب، وبعدها اقبل أو ارفض. بيانات التواصل بتظهر للطالب بعد الموافقة بس.</p>
+      <div class="chips" id="reqFilters"></div>
       <div id="adminReqs"></div>
+    </div>
+    <div class="card" id="adm-listings">
+      <h2>إعلانات السكن</h2>
+      <p class="hint">اعتماد أو رفض بملاحظة تروح لصاحب الإعلان، وتعديل أي إعلان منشور.</p>
+      <div class="chips" id="lstFilters"></div>
+      <div id="adminListings"></div>
+    </div>
+    <div class="card" id="adm-roommates">
+      <h2>إعلانات شريك سكن</h2>
+      <p class="hint">مراجعة إعلانات الطلاب: اعتماد أو رفض بملاحظة، أو إيقاف إعلان منشور.</p>
+      <div class="chips" id="rmFiltersAdmin"></div>
+      <div id="adminRoommates"></div>
     </div>
     <div class="card" id="adm-add">
       <h2 data-t="admin.addForOwner"></h2>
@@ -281,12 +305,12 @@
     </div>
     <div class="card" id="adm-users">
       <h2 data-t="admin.users"></h2>
-      <p class="hint" data-t="admin.usersHint"></p>
+      <p class="hint">إيقاف/تفعيل الحساب، وتعديل حدود الحساب نفسها (بتتجاوز الحدود العامة).</p>
       <div id="users"></div>
     </div>
     <div class="card" id="adm-set">
       <h2 data-t="admin.settings"></h2>
-      <p class="hint" data-t="admin.settingsHint"></p>
+      <p class="hint">الحدود الأساسية ورقم الدعم، من غير تعديل كود.</p>
       <form id="settingsForm"></form>
     </div>
   </section>
@@ -337,6 +361,68 @@
       <p class="hint" data-t="account.myRequestsHint"></p>
       <div id="myReqs"></div>
     </div>
+    <div class="card narrow">
+      <h2>التحقق بخطوتين</h2>
+      <div id="mfaBox"></div>
+    </div>
+  </section>
+
+  <section id="view-roommates" hidden>
+    <div class="card">
+      <div class="rowhead"><h2>البحث عن شريك سكن</h2><button type="button" id="rmNew" class="primary">أضف إعلانك</button></div>
+      <p class="hint">إعلانات الطلاب الباحثين عن شريك لإكمال السكن، كلها مراجَعة من الإدارة.</p>
+      <div class="filters">
+        <label><span>المنطقة</span><select id="rmArea">
+            <option value="">كل المناطق</option>
+            <option data-t="opt.nearTheory"></option>
+            <option data-t="opt.nearHospital"></option>
+            <option data-t="opt.insideDamanhur"></option>
+          </select></label>
+        <label><span>طلبة أو طالبات</span><select id="rmGender">
+            <option value="">الكل</option>
+            <option value="male">طلبة</option>
+            <option value="female">طالبات</option>
+          </select></label>
+      </div>
+      <div id="roommateList" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="view-roommate" hidden>
+    <div id="roommateDetail"></div>
+  </section>
+
+  <section id="view-roommate-new" hidden>
+    <div class="card narrow">
+      <h2>إعلان بحث عن شريك سكن</h2>
+      <p class="hint">اكتب تفاصيل السكن اللي بتدور على شريك معاك فيه. الإعلان بيظهر بعد موافقة الإدارة.</p>
+      <div id="rmFormWrap"></div>
+    </div>
+  </section>
+
+  <section id="view-student" hidden>
+    <div id="studentDash"></div>
+  </section>
+
+  <section id="view-edit" hidden>
+    <div id="editWrap"></div>
+  </section>
+
+  <section id="view-reset" hidden>
+    <div class="card narrow">
+      <h2>كلمة مرور جديدة</h2>
+      <p class="hint">اكتب كلمة المرور الجديدة مرتين.</p>
+      <form id="resetForm">
+        <label>كلمة المرور الجديدة<input type="password" id="resetPass" minlength="8" required autocomplete="new-password"></label>
+        <label>تأكيد كلمة المرور<input type="password" id="resetPass2" minlength="8" required autocomplete="new-password"></label>
+        <button type="submit" class="full primary">حفظ كلمة المرور</button>
+        <p class="msg" id="resetMsg"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-mfa" hidden>
+    <div id="mfaGate"></div>
   </section>
 
   <section id="view-listing" hidden>
@@ -344,13 +430,13 @@
   </section>
 </main>
 
-<a class="support" href="https://wa.me/201080776894" target="_blank" rel="noopener" title="تواصل مع الدعم" data-t-title="support.aria" ><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.2 8.8c0 3.2 2.8 6 6 6l1.3-1.3-1.9-1-.9.8c-.9-.4-1.8-1.3-2.2-2.2l.8-.9-1-1.9z" fill="currentColor" stroke="none"/></svg><span data-t="support.label"></span></a>
+<a class="support" href="https://wa.me/201080776894" data-support target="_blank" rel="noopener" title="تواصل مع الدعم" data-t-title="support.aria" ><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.2 8.8c0 3.2 2.8 6 6 6l1.3-1.3-1.9-1-.9.8c-.9-.4-1.8-1.3-2.2-2.2l.8-.9-1-1.9z" fill="currentColor" stroke="none"/></svg><span data-t="support.label"></span></a>
 <footer>
   <div class="foot-grid">
     <div class="foot-brand"><div class="brand"><img src="logo.jpg" alt="" class="logo-img"><div class="brand-name"><span data-t="brand.name">سَكَنِي</span><small>Sakany</small></div></div>
       <p data-t="footer.tagline">منصة سكن طلابي في دمنهور</p></div>
     <div class="foot-col"><b>المنصة</b><button type="button" class="flink" data-go="browse">السكن المتاح</button><button type="button" class="flink" data-go="how">كيف تعمل سَكَنِي؟</button></div>
-    <div class="foot-col"><b>تواصل معنا</b><a class="flink" href="https://wa.me/201080776894" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>واتساب الدعم</a><a class="flink" href="https://www.facebook.com/profile.php?id=61595594272917" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.6 1.7-1.6h1.6V3.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.6H7.7V13h2.7v8z"/></svg>صفحتنا على فيسبوك</a></div>
+    <div class="foot-col"><b>تواصل معنا</b><a class="flink" href="https://wa.me/201080776894" data-support target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>واتساب الدعم</a><a class="flink" href="https://www.facebook.com/profile.php?id=61595594272917" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.6 1.7-1.6h1.6V3.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.6H7.7V13h2.7v8z"/></svg>صفحتنا على فيسبوك</a></div>
   </div>
   <div class="foot-note" data-t="footer.note"></div>
 </footer>
@@ -367,7 +453,7 @@
   </div>
 </div>
 
-<script src="config.js?v=11"></script>
-<script type="module" src="app.js?v=43"></script>
+<script src="config.js?v=12"></script>
+<script type="module" src="app.js?v=57"></script>
 </body>
 </html>

@@ -1,15 +1,20 @@
-import { db } from "./js/db.js";
+import { db } from "./js/db.js?v=57";
 import "./js/lightbox.js";
-import "./js/fx.js?v=41";
-import { $ } from "./js/util.js";
-import { state, setHooks, rerender, refreshApp } from "./js/state.js";
-import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=43";
-import { loadMine } from "./js/provider.js?v=41";
-import { loadAdmin } from "./js/admin.js?v=41";
-import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=41";
-import { loadProfileForm, profileComplete } from "./js/account.js?v=41";
-import { toast } from "./js/ui.js?v=41";
-import { T, applyTexts } from "./js/texts.js?v=41";
+import "./js/fx.js?v=57";
+import { $ } from "./js/util.js?v=57";
+import { state, setHooks, rerender, refreshApp } from "./js/state.js?v=57";
+import { loadHome, renderHome, loadListing, uploadPhotos } from "./js/listings.js?v=57";
+import { loadMine } from "./js/provider.js?v=57";
+import { loadAdmin, adminAddListing } from "./js/admin.js?v=57";
+import { loadNotifs, updateBell, markAllRead } from "./js/notifs.js?v=57";
+import { loadProfileForm, profileComplete, sendReset, submitNewPassword } from "./js/account.js?v=57";
+import { loadRoommates, renderRoommates, loadRoommate, renderRoommateForm } from "./js/roommates.js?v=57";
+import { loadStudent } from "./js/student.js?v=57";
+import { loadEdit } from "./js/edit.js?v=57";
+import { mfaRequired, renderMfaGate } from "./js/mfa.js?v=57";
+import { applySupportLinks, getSettings } from "./js/settings.js?v=57";
+import { toast } from "./js/ui.js?v=57";
+import { T, applyTexts } from "./js/texts.js?v=57";
 
 const IC = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>',
@@ -20,6 +25,8 @@ const IC = {
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>',
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
   in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+  pair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c1-3.2 3.6-4.6 6.5-4.6s5.5 1.4 6.5 4.6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 15.2c2.6-.4 5 1 5.8 3.8"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
 };
 
 /* ---------- drawer ---------- */
@@ -41,9 +48,11 @@ $("drawerScrim").onclick = closeDrawer;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 
 /* ---------- hash routing ---------- */
-const VIEWS = ["home", "auth", "add", "admin", "listing", "account", "notifs", "how"];
+const VIEWS = ["home", "auth", "add", "admin", "listing", "account", "notifs", "how", "roommates", "roommate", "roommate-new", "student", "edit", "reset", "mfa"];
 function toHash() {
   if (state.view === "listing" && state.listingId) return "#/s/" + state.listingId;
+  if (state.view === "roommate" && state.postId) return "#/roommate/" + state.postId;
+  if (state.view === "edit" && state.listingId) return "#/edit/" + state.listingId;
   return state.view === "home" ? "#/" : "#/" + state.view;
 }
 function fromHash() {
@@ -51,6 +60,8 @@ function fromHash() {
   if (!h) return { view: "home" };
   const [name, id] = h.split("/");
   if (name === "s" && id) return { view: "listing", id };
+  if (name === "roommate" && id) return { view: "roommate", id };
+  if (name === "edit" && id) return { view: "edit", id };
   if (VIEWS.includes(name)) return { view: name };
   return { view: "home" };
 }
@@ -62,8 +73,8 @@ function syncHash() {
 window.addEventListener("hashchange", () => {
   if (writingHash) { writingHash = false; return; }
   const t = fromHash();
-  if (t.view === state.view && (t.id || null) === (state.listingId || null) && t.view !== "listing") return;
-  if (t.id) state.listingId = t.id;
+  if (t.view === state.view && (t.id || null) === (state.listingId || null) && t.view !== "listing" && t.view !== "roommate" && t.view !== "edit") return;
+  if (t.id) { state.listingId = t.id; state.postId = t.id; }
   state.view = t.view;
   closeDrawer();
   render();
@@ -84,26 +95,24 @@ function renderNav() {
   const isProv = state.profile?.account_type === "provider";
   const items = [
     ["home", T.nav.available, IC.home],
+    ["roommates", "شريك سكن", IC.pair],
     ["how", T.nav.how, IC.how],
-    ...(u ? [["add", isProv ? T.nav.addProvider : T.nav.add, IC.add]] : []),
+    ...(u && isProv ? [["add", T.nav.addProvider, IC.add]] : []),
+    ...(u && !isProv ? [["student", "لوحتي", IC.dash]] : []),
     ...(admin ? [["admin", T.nav.admin, IC.admin]] : []),
     ...(u ? [["account", T.nav.account, IC.user]] : []),
     ...(u ? [["out", isProv ? T.nav.logoutProvider : T.nav.logoutStudent, IC.out]] : [["auth", T.nav.login, IC.in]]),
   ];
-  // desktop inline nav (no icons)
   $("nav").innerHTML = items
     .map(([v, t]) => `<button data-view="${v}" class="${state.view === v ? "active" : ""} ${v === "out" ? "out" : ""}">${t}</button>`)
     .join("");
-  // mobile drawer nav (with icons)
   $("drawerNav").innerHTML = items
     .map(([v, t, ic]) => `<button data-view="${v}" class="${state.view === v ? "active" : ""} ${v === "out" ? "out" : ""} ${v === "auth" ? "cta-m" : ""}">${ic}<span>${t}</span></button>`)
     .join("");
   document.querySelectorAll("nav [data-view], #drawerNav [data-view]").forEach((b) => (b.onclick = () => go(b.dataset.view)));
-  // header bell
   const bell = $("bellBtn");
   bell.hidden = !u;
   bell.classList.toggle("active", state.view === "notifs");
-  // drawer user card
   const du = $("drawerUser");
   if (u && state.profile) {
     const name = state.profile.full_name || "";
@@ -116,8 +125,8 @@ function render() {
   const u = state.user;
   if (state.view === "add" && !u) state.view = "auth";
   if (state.view === "admin" && state.profile?.role !== "admin") state.view = "home";
-  if (!u && (state.view === "account" || state.view === "notifs")) state.view = "home";
-  VIEWS.forEach((v) => ($("view-" + v).hidden = state.view !== v));
+  if (["account", "notifs", "student", "edit", "roommate-new"].includes(state.view) && !u) state.view = "auth";
+  VIEWS.forEach((v) => { const el = $("view-" + v); if (el) el.hidden = state.view !== v; });
   document.body.classList.toggle("authed", !!u);
   renderNav();
   syncHash();
@@ -125,6 +134,11 @@ function render() {
   if (state.view === "add" && u) loadMine();
   if (state.view === "admin") loadAdmin();
   if (state.view === "listing") loadListing();
+  if (state.view === "roommates") loadRoommates();
+  if (state.view === "roommate") loadRoommate();
+  if (state.view === "roommate-new" && u) renderRoommateForm();
+  if (state.view === "student" && u) loadStudent();
+  if (state.view === "edit" && u) loadEdit();
   if (state.view === "account" && u) loadProfileForm();
   if (state.view === "notifs" && u) loadNotifs();
   else updateBell();
@@ -138,6 +152,12 @@ async function refresh() {
     const { data } = await db.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
     state.profile = data;
     if (state.view === "auth") state.view = "home";
+    if (await mfaRequired()) {
+      state.view = "mfa";
+      VIEWS.forEach((v) => { const el = $("view-" + v); if (el) el.hidden = v !== "mfa"; });
+      renderMfaGate(() => { state.view = "home"; refresh(); });
+      return;
+    }
   }
   render();
 }
@@ -149,6 +169,7 @@ $("toggleAuth").onclick = () => {
   $("authTitle").textContent = state.mode === "login" ? T.js.app_01 : T.js.app_02;
   $("authSubmit").textContent = state.mode === "login" ? T.js.app_03 : T.js.app_04;
   $("typeRow").hidden = state.mode === "login";
+  $("forgotBtn").hidden = state.mode !== "login";
   $("toggleAuth").textContent = state.mode === "login" ? T.js.app_05 : T.js.app_06;
   $("msg").textContent = "";
 };
@@ -176,6 +197,9 @@ $("authForm").onsubmit = async (e) => {
   }
 };
 
+$("forgotBtn").onclick = () => sendReset({ preventDefault() {} });
+$("resetForm").onsubmit = submitNewPassword;
+
 $("addForm").onsubmit = async (e) => {
   e.preventDefault();
   const btn = $("addSubmit");
@@ -185,7 +209,7 @@ $("addForm").onsubmit = async (e) => {
   const paths = files.length ? await uploadPhotos(files) : [];
   const amenities = {};
   document.querySelectorAll("[data-am]").forEach((c) => (amenities[c.dataset.am] = c.checked));
-  const { data: ins, error } = await db.from("listings").insert({
+  const { error } = await db.from("listings").insert({
     title: $("title").value,
     type: $("type").value,
     area: $("area").value,
@@ -197,60 +221,16 @@ $("addForm").onsubmit = async (e) => {
     amenities,
     other_amenities: $("otherAm").value.trim() || null,
     photos: paths,
-  }).select("id").maybeSingle();
+  });
   btn.disabled = false; btn.textContent = T.js.app_12;
-  if (error) { toast(T.js.listings_36 + error.message, "err"); return; }
-  if (ins && ins.id) {
-    await db.from("listings").update({ status: "approved" }).eq("id", ins.id);
-    await db.from("listing_contacts").upsert({
-      listing_id: ins.id,
-      contact_name: state.profile.full_name,
-      phone: state.profile.phone,
-      whatsapp: state.profile.whatsapp || state.profile.phone,
-    });
-  }
+  if (error) { toast("تعذر إرسال الإعلان: " + error.message, "err"); loadMine(); return; }
   e.target.reset();
   toast(T.js.toast_listing_sent, "ok");
   loadMine();
 };
 
 $("readAll").onclick = markAllRead;
-
-$("adminAddForm").onsubmit = async (e) => {
-  e.preventDefault();
-  const btn = e.target.querySelector("button[type=submit]");
-  btn.disabled = true;
-  const title = $("aaTitle").value.trim();
-  const { error } = await db.from("listings").insert({
-    title,
-    area: $("aaArea").value,
-    type: $("aaType").value,
-    price_egp: +$("aaPrice").value,
-    residence_type: $("aaRes").value,
-    beds_available: +$("aaBeds").value || 1,
-    rooms: +$("aaRooms").value || null,
-    details: $("aaDetails").value.trim(),
-    admin_added: true,
-    status: "pending",
-  });
-  btn.disabled = false;
-  if (error) { $("aaMsg").textContent = T.js.app_13 + error.message; $("aaMsg").className = "msg err"; return; }
-  const { data: found } = await db.from("listings").select("id").eq("title", title).eq("owner_id", state.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (found && found.id) {
-    await db.from("listings").update({ status: "approved" }).eq("id", found.id);
-    await db.from("listing_contacts").upsert({
-      listing_id: found.id,
-      contact_name: $("aaName").value.trim(),
-      phone: $("aaPhone").value.trim(),
-      whatsapp: $("aaWa").value.trim() || $("aaPhone").value.trim(),
-    });
-  }
-  e.target.reset();
-  $("aaMsg").textContent = T.js.app_14;
-  $("aaMsg").className = "msg ok";
-  toast(T.js.app_14, "ok");
-  loadAdmin();
-};
+$("adminAddForm").onsubmit = adminAddListing;
 
 applyTexts();
 setHooks(render, refresh);
@@ -265,10 +245,12 @@ if (window.SAKANY.GOOGLE_SIGNIN_ENABLED) {
 }
 if (window.SAKANY.SHOW_TEST_BANNER === false) { const bn = $("testBanner"); if (bn) bn.remove(); }
 setInterval(() => { if (state.user) updateBell(); }, 30000);
+applySupportLinks();
 
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
   const g = b.dataset.go;
   if (g === "browse") { if (state.view !== "home") { state.view = "home"; render(); } $("searchbar").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (g === "roommates") { go("roommates"); return; }
   if (g === "how") { go("how"); return; }
   state.view = "auth"; render();
   if ((g === "signup") !== (state.mode === "signup")) $("toggleAuth").click();
@@ -276,9 +258,11 @@ document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
 }));
 
 ["fArea", "fType", "fRes"].forEach((id) => ($(id).onchange = renderHome));
+const fBeds = $("fBeds"); if (fBeds) fBeds.onchange = renderHome;
 let priceTimer = null;
 $("fPrice").oninput = () => { clearTimeout(priceTimer); priceTimer = setTimeout(renderHome, 350); };
 $("searchGo").onclick = () => { renderHome(); $("listings").scrollIntoView({ behavior: "smooth", block: "start" }); };
+["rmArea", "rmGender"].forEach((id) => { const el = $(id); if (el) el.onchange = renderRoommates; });
 
 // quick area chips: drive the same #fArea filter
 const chipBox = $("areaChips");
@@ -315,12 +299,15 @@ document.querySelectorAll("[data-scroll]").forEach((b) => (b.onclick = () => {
   if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
 }));
 
-db.auth.onAuthStateChange(() => refresh());
+db.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") { state.view = "reset"; render(); return; }
+  refresh();
+});
 
 // boot: honor a deep link like #/s/<listing-id>
 {
   const t = fromHash();
-  if (t.id) state.listingId = t.id;
+  if (t.id) { state.listingId = t.id; state.postId = t.id; }
   state.view = t.view;
 }
 refresh();

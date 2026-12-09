@@ -1,7 +1,7 @@
 import { T } from "./texts.js?v=41";
-import { db } from "./db.js";
-import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
-import { state, rerender, refreshApp } from "./state.js";
+import { db } from "./db.js?v=57";
+import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, PROVIDER_KIND, AMENITIES, SETTING_LABELS, isTest, fmtDate, photoUrl, normPhone } from "./util.js?v=57";
+import { state, rerender, refreshApp } from "./state.js?v=57";
 
 export async function updateBell() {
   const el = $("bellCount");

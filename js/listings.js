@@ -1,9 +1,9 @@
-import { T } from "./texts.js?v=41";
-import { db } from "./db.js";
-import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, AMENITIES, isTest, fmtDate, photoUrl, normPhone } from "./util.js";
-import { state, rerender } from "./state.js";
-import { card, amenityGrid, toast } from "./ui.js?v=41";
-import { viewingHtml, bindViewing } from "./viewing.js?v=44";
+import { T } from "./texts.js?v=57";
+import { db } from "./db.js?v=57";
+import { $, esc, labels, reqLabels, RESIDENCE, MOVE_IN, AMENITIES, isTest, fmtDate, photoUrl, normPhone } from "./util.js?v=57";
+import { state, rerender } from "./state.js?v=57";
+import { card, amenityGrid, toast } from "./ui.js?v=57";
+import { viewingHtml, bindViewing } from "./viewing.js?v=57";
 
 const EMPTY_ICON = '<svg class="empty-ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30L32 10l24 20"/><path d="M14 26v28h36V26"/><path d="M26 54V38a6 6 0 0 1 12 0v16"/></svg>';
 const SHIELD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
@@ -27,15 +27,17 @@ export async function loadHome(force = false) {
 export function renderHome() {
   if (!cache.data) { loadHome(); return; }
   const area = $("fArea").value, type = $("fType").value, res = $("fRes").value, max = +$("fPrice").value || null;
+  const beds = +($("fBeds")?.value || 0) || null;
   const shown = cache.data.filter((l) =>
-    (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res) && (!max || l.price_egp <= max));
-  const filtered = !!(area || type || res || max);
+    (!area || l.area === area) && (!type || l.type === type) && (!res || l.residence_type === res)
+    && (!max || l.price_egp <= max) && (!beds || (Number(l.beds_available) || 0) >= beds));
+  const filtered = !!(area || type || res || max || beds);
   $("resCount").textContent = shown.length ? shown.length + " نتيجة" : "";
   $("listings").innerHTML = shown.length
     ? shown.map((l) => card(l, { clickable: true })).join("")
     : `<div class="empty rich">${EMPTY_ICON}<b>${T.js.listings_02}</b><p>${T.js.listings_03}</p>${filtered ? `<button type="button" class="ghost" id="resetFilters">مسح الفلاتر</button>` : ""}</div>`;
   const rf = $("resetFilters");
-  if (rf) rf.onclick = () => { ["fArea", "fType", "fRes", "fPrice"].forEach((id) => ($(id).value = "")); $("fArea").dispatchEvent(new Event("change")); };
+  if (rf) rf.onclick = () => { ["fArea", "fType", "fRes", "fPrice", "fBeds"].forEach((id) => { const el = $(id); if (el) el.value = ""; }); $("fArea").dispatchEvent(new Event("change")); };
   bindOpen();
 }
 
@@ -94,11 +96,12 @@ export async function loadListing() {
       interestHtml = `<div class="notice">${T.js.listings_16}${limit} ${T.js.listings_17} "${T.js.listings_18}".</div>`;
     } else {
     const bedOptions = Array.from({ length: Math.max(1, l.beds_available || 1) }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+    const isFlat = l.type === T.js.listings_20;
     interestHtml = `<form id="interestForm">
       <label>${T.js.listings_19}
         <select id="reqBeds">
           ${bedOptions}
-          ${l.type === T.js.listings_20 ? `<option value="0">${T.js.listings_21}</option>` : ""}
+          ${isFlat ? `<option value="0">${T.js.listings_21}</option>` : ""}
         </select>
       </label>
       <label>${T.js.listings_22}
@@ -159,10 +162,12 @@ export async function sendInterest(e) {
   const beds = +$("reqBeds").value;
   const btn = e.target.querySelector("button[type=submit]");
   if (btn) { btn.disabled = true; btn.textContent = T.js.app_11; }
+  const whole = beds === 0;
   const { error } = await db.from("interest_requests").insert({
     listing_id: state.listingId,
     student_id: state.user.id,
-    beds_requested: beds === 0 ? null : beds,
+    beds_requested: whole ? (Number(state.listing?.beds_available) || null) : beds,
+    whole_apartment: whole,
     move_in: $("reqMove").value,
     note: $("interestNote").value.trim() || null,
   });

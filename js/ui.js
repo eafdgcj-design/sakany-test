@@ -1,5 +1,5 @@
-import { T } from "./texts.js?v=41";
-import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js";
+import { T } from "./texts.js?v=57";
+import { esc, labels, RESIDENCE, isTest, photoUrl, AMENITIES } from "./util.js?v=57";
 
 const IC = {
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -74,16 +74,19 @@ export function card(l, opts = {}) {
         ${opts.status ? `<span class="tag ${l.status}">${labels[l.status]}</span>` : ""}
         ${isTest(l) ? `<span class="tag test">${T.js.listings_27}</span>` : ""}
       </div>` : ""}
+      ${(opts.note || opts.admin) && l.admin_note ? `<div class="adminnote">ملاحظة الإدارة: ${esc(l.admin_note)}</div>` : ""}
       ${opts.clickable ? `<div class="open-hint">${T.js.ui_04}</div>` : ""}
       ${opts.owner ? `<div class="actions">
         ${l.status === "approved" ? `<button class="reject" data-pause="${l.id}">${T.js.ui_05}</button>` : ""}
         ${l.status === "paused" ? `<button class="approve" data-resume="${l.id}">${T.js.ui_06}</button>` : ""}
+        <button class="ghost" data-edit="${l.id}">تعديل</button>
         <button class="reject" data-del="${l.id}">${T.js.ui_07}</button>
       </div>` : ""}
       ${opts.feature ? `<div class="actions"><button class="${l.featured ? "unfeat" : "feat"}" data-feature="${l.id}" data-on="${l.featured ? "0" : "1"}">${l.featured ? T.featured.off : T.featured.on}</button></div>` : ""}
       ${opts.admin ? `<div class="actions">
         <button class="approve" data-approve="${l.id}">${T.js.ui_08}</button>
         <button class="reject" data-reject="${l.id}">${T.js.admin_10}</button>
+        <button class="ghost" data-edit="${l.id}">تعديل</button>
       </div>` : ""}
     </div>
   </div>`;

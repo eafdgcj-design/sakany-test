@@ -109,3 +109,21 @@ After editing CSS, JS or texts, bump the `?v=N` query on `style.css` and `app.js
 - `main` is the live prototype (https://eafdgcj-design.github.io/sakany-test/).
 - `redesign` holds the visual overhaul. Nothing is merged into `main` from it.
 - The copy repo `eafdgcj-design/sakany-preview` publishes its own `redesign` branch at https://eafdgcj-design.github.io/sakany-preview/ so the new design can be opened on a phone without touching `main`. It is a snapshot, not a live mirror.
+
+## Parity with Base44 (Dec 9, 2026)
+Branch `feature/parity-base44`. The gaps found by comparing the Base44 app with this repo are closed here; everything already working is unchanged.
+
+- **Roommate ads (شريك سكن)** — `js/roommates.js`, table `roommate_posts` + `roommate_contacts`. A student posts one ad (limit from `platform_settings.max_roommate_posts_per_student` or their own `profiles.listing_limit`), admin reviews it, edits send it back to review, pause/resume/delete. Contact numbers are readable by students and admins only (`roommate_contacts` RLS) — never by providers or guests.
+- **Listing edit** — `js/edit.js` (`#/edit/<id>`). The provider edits their own listing (goes back to review, enforced by `protect_listing_status`); the admin edits any listing and keeps its status.
+- **Interest request lifecycle** — four states `pending (جديدة) / reviewing (تحت المراجعة) / accepted (مقبولة) / declined (مرفوضة)`, plus `admin_note` (sent to the student in the notification and shown in their dashboard) and `request_notes.contact_log` (admin only, never exposed to students).
+- **Listing admin note** — `listings.admin_note` shows on the provider's dashboard card and in the rejection notification.
+- **Limits** — `profiles.interest_limit` and `profiles.listing_limit` override the platform limits; enforced in the database by `enforce_listing_limit`, `enforce_interest_limit` and `enforce_roommate_limit` (admins are exempt).
+- **Provider sees approved requests only**, with the student's name, college and year (no phone) through `get_request_student(request_id)`.
+- **Student dashboard** — `js/student.js` (`#/student`): request counts, accepted count, roommate quota, latest requests, own roommate ads.
+- **Forgot password** — link on the login form (`resetPasswordForEmail`) + `#/reset` view for the new password.
+- **Beds filter** — `#fBeds` on the home search ("N سرير أو أكثر").
+- **Support number** — `platform_settings.support_whatsapp`; the floating button and footer link read it (`js/settings.js`), the number only ever appears inside the wa.me link.
+- **Two-step verification** — `js/mfa.js`, Supabase Auth TOTP (free plan). SMS/phone MFA needs Supabase's paid Advanced MFA add-on, so it is not used.
+
+Apply the database part once in the Supabase SQL editor: `schema-parity.sql` (additive only: new columns, new tables, new triggers; re-runnable).
+Preview: https://eafdgcj-design.github.io/sakany-preview/ (published from the `redesign` branch of `eafdgcj-design/sakany-preview`). `main` stays untouched until Eslam approves.

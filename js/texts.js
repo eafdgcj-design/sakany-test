@@ -1,6 +1,6 @@
 // All user-facing Arabic copy lives here. Nothing else in the site should hold a visible sentence.
 // Change a sentence in one place: edit the value below, push, done.
-// Usage in JS:  import { T, t } from "./texts.js";  T.auth.google  /  t("auth.google")
+// Usage in JS:  import { T, t } from "./texts.js?v=57";  T.auth.google  /  t("auth.google")
 // Usage in HTML: <button data-t="auth.google">fallback text</button> (data-t-ph for placeholder,
 //                data-t-title for title, data-t-alt for alt). applyTexts() fills them at boot.
 
@@ -37,13 +37,13 @@ export const T = {
   },
   home: {
     heroTitle: "سكن الطلاب المغتربين في دمنهور",
-    heroTitleHtml: "شوف الشقة <span class=\"hl\">قبل ما تحجز</span> — إحنا نروحلك",
-    heroSub: "فيديو كامل للشقة وتقرير عن المنطقة: الخدمات حواليها، حيوية ولا مقطوعة، والأمان — خصوصًا للبنات.",
+    heroTitleHtml: "بنربط <span class=\"hl\">أصحاب السكن</span> بالطلبة — مجانًا، بدون وسيط ولا عمولة",
+    heroSub: "سَكَنِي منصة سكن طلابي في دمنهور: إعلانات مراجَعة من الإدارة، طلب اهتمام منظم، وبيانات التواصل بتظهر بعد الموافقة بس. المجاني بالكامل — مفيش وسيط ولا عمولة.",
     chipFree: "مجاني بالكامل",
     chipNoCommission: "من غير عمولة",
     chipArea: "دمنهور — البحيرة",
     floatFast: "تواصل أسرع",
-    floatFree: "سكن مجاني",
+    floatFree: "بدون عمولة",
     floatNear: "قريب من الجامعة",
     floatDirect: "من المالك مباشرة",
   },
